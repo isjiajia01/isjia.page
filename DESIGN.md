@@ -57,7 +57,7 @@ Card surfaces keep a static shadow and position during hover. A small direction 
 ## Asset sources (read-only copies, optimized WebP via cwebp q70–80, in assets/shots/)
 | File | Original | Notes |
 |---|---|---|
-| solis-now/sky/almanac/timeline/moon.webp | 10.01_Solis/Docs/AppStoreScreenshots/2026-11-29-redesign/sources/{now,sky,year,timeline,moon}_en.png | 1320×2868 → 560w. Raw captures of the three-tab redesign (build 45), no headline overlay. `assets/icons/solis-{256,56}.png` come from `Solis/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (the 2026-11 sundial icon). |
+| solis-now/sky/almanac/timeline/moon.webp | Real captures (10.01_Solis `Docs/AppStoreScreenshots/2026-11-29-redesign/sources/{now,sky,year,timeline,moon}_en.png`) inside Apple's iPhone 18 Pro bezel (10.01_Solis `Scripts/AppStoreScreenshots/lib.py` `phone()`), transparent WebP 640×1319, shown with `.screen.bezel` (no CSS frame). `assets/icons/solis-{256,56}.png` come from `Solis/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (the 2026-11 sundial icon). |
 | slip-home.webp | 10.14_Slip/docs/app-store/screenshots/raw/en-US/01-home.png | real raw app capture, 1320×2868 → 560w; Slip product card and page. |
 | slip-insights.webp | 10.14_Slip/docs/app-store/screenshots/raw/en-US/02-insights.png | real raw app capture, 1320×2868 → 560w; desktop hero uses a different screen from the Slip card. |
 | punctum-clock.webp | 10.09_Punctum/Marketing/AppStoreAssets/punctum-header-21x9.png | marketing render of the dot-matrix clock. |

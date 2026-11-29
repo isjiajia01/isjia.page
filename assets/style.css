@@ -1146,6 +1146,8 @@ p { margin: 0 0 14px; }
 .screen.lead { max-width: 226px; }
 .screen.extra { display: none; }
 .screens.count-1 .screen { max-width: 280px; }
+.screen.bezel { background: none; padding: 0; border-radius: 0; box-shadow: none; }
+.screen.bezel img { border-radius: 0; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55)); }
 @media (min-width: 760px) {
   .screen.extra { display: block; }
 }
