@@ -7,7 +7,8 @@
     { "slug": "wayfinder", "name": "Wayfinder" },
     { "slug": "ordbro", "name": "Ordbro" },
     { "slug": "slip", "name": "Slip" },
-    { "slug": "dot", "name": "DOT" }
+    { "slug": "dot", "name": "DOT" },
+    { "slug": "tinygif", "name": "TinyGIF" }
   ],
   "absolutePathPages": ["404.html"]
 }

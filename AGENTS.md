@@ -37,7 +37,7 @@
 
 **页脚同步（`tools/footer.json` + `tools/sync-footer.py`）**
 19 页页脚是同一个纯 CSS 的高屏“幕布”（`min-height: 100svh`，滚到底等于露出一整屏），从上到下：
-- 三列：左 = Site 导航竖排大写列表；中 = `CONTACT` 标题 + 邮箱 + `@jjmakesapps`；右 = 8 个 App 的图标 + 名字两列网格（`.footer-apps`）。
+- 三列：左 = Site 导航竖排大写列表；中 = `CONTACT` 标题 + 邮箱 + `@jjmakesapps`；右 = 9 个 App 的图标 + 名字两列网格（`.footer-apps`）。
 - 页面最底部（在法务行之后、紧贴页底，下半部有渐进模糊淡化）的整行 wordmark（`.footer-wordmark`，链接到 me.isjia.page）：由 `assets/isjia-footer.js` 换成 SVG 的 isJia 五个厚块字母（上排 i｜s，下排 J｜i｜a），指针在盒内挤压分割线，空闲自动漂移，减少动画时为静态，无 JS 时回退为文字链接；盒子与 `.wrap` 左右对齐，高度 `clamp(260px, 40vw, 500px)`，酒红色、指针在内时变 `--accent`；几何改自 isjia-404 仓库；每页 `</body>` 前引入该脚本，不在 sync 标记内；`clamp(64px, 21.4vw, 315px)` 随视口缩放，390px 与 320px 都不横向溢出）。
 - 底部行：左 `© 2026 …` + “Small apps, built in Denmark.”，右 “No accounts, no ads, no tracking.” + 商标声明（`.fine`）。
 
