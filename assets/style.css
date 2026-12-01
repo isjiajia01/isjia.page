@@ -36,6 +36,17 @@
 
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Entrance tokens (2026-12). Movement, deformation and opacity together; opacity finishes first.
+     Durations already include speed; tools/motion-panel.js rewrites them live in local preview. */
+  --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --m-pop-ease: cubic-bezier(0.2, 1.45, 0.35, 1); /* small things only: ~6.6% past the end */
+  --m-pop-dur: 360ms; --m-pop-fade: 170ms; --m-pop-squash: 0.86;
+  --m-tip-dur: 140ms; --m-tip-fade: 100ms; --m-tip-offset: 4px; --m-tip-scale: 0.97; --m-tip-leave: 140ms;
+  --m-list-dur: 360ms; --m-list-fade: 180ms; --m-list-offset: 8px; --m-list-stagger: 30ms;
+  --m-page-dur: 240ms; --m-page-fade: 160ms; --m-page-offset: 8px; --m-page-lead: 25ms; --m-page-big: 360ms;
+  --m-reveal-offset: 10px; --m-reveal-scale: 0.98;
 }
 
 * { box-sizing: border-box; }
@@ -371,7 +382,11 @@ p { margin: 0 0 14px; }
   z-index: 5;
   top: calc(100% + 16px);
   left: 50%;
-  transform: translateX(-50%) translateY(-4px);
+  /* 2f: from the icon above it, origin on the edge that faces it, 4px toward it and scale(.97).
+     Centring stays on `translate`, the entrance on `transform`, so it lands where it was. */
+  translate: -50% 0;
+  transform: translateY(calc(-1 * var(--m-tip-offset))) scale(var(--m-tip-scale));
+  transform-origin: 50% 0;
   width: max-content;
   max-width: 240px;
   padding: 12px 16px;
@@ -388,14 +403,17 @@ p { margin: 0 0 14px; }
 .ico-pop .c { display: block; margin-top: 3px; font-family: var(--sans); font-size: 14px; color: var(--accent); }
 .ico-pop .p { display: block; margin-top: 7px; font-family: var(--sans); font-size: 14px; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) {
-  .ico:hover .ico-pop { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-  @media (prefers-reduced-motion: no-preference) {
-    .ico-pop { transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+  .ico:hover .ico-pop { opacity: 1; visibility: visible; transform: none; }
+  .ico-pop {
+    transition: opacity var(--m-tip-leave) var(--m-ease-in), transform var(--m-tip-leave) var(--m-ease-in), visibility 0s linear var(--m-tip-leave);
+  }
+  .ico:hover .ico-pop {
+    transition: opacity var(--m-tip-fade) ease, transform var(--m-tip-dur) var(--m-ease), visibility 0s;
   }
 }
 /* Hide overflowing decorative cards on narrow screens for every motion/input preference. */
 @media (max-width: 600px) { .ico-pop { display: none; } }
-.ico:focus-visible .ico-pop { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+.ico:focus-visible .ico-pop { opacity: 1; visibility: visible; transform: none; }
 
 @media (max-width: 900px) {
   .hero { padding: 76px 0 60px; }
@@ -511,6 +529,68 @@ p { margin: 0 0 14px; }
   .pill { min-height: 38px; padding: 0 11px; }
   .pill-ico { display: none; }
 }
+
+/* 2h: picking a platform replays the shelf. Every filter has its own animation name, so the cards
+   that stay visible start again too; they rise 8px (transform 360ms) and fade in (180ms), 30ms apart
+   counting visible cards only (:nth-child(… of …)), at most eight steps, then the rest together.
+   `translate` keeps the hover lift on `transform` free. Reduced motion: fade only (end of file). */
+@keyframes shelf-in-all { from { opacity: 0; } }
+@keyframes shelf-up-all { from { translate: 0 var(--m-list-offset); } }
+@keyframes shelf-in-iphone { from { opacity: 0; } }
+@keyframes shelf-up-iphone { from { translate: 0 var(--m-list-offset); } }
+@keyframes shelf-in-watch { from { opacity: 0; } }
+@keyframes shelf-up-watch { from { translate: 0 var(--m-list-offset); } }
+@keyframes shelf-in-tv { from { opacity: 0; } }
+@keyframes shelf-up-tv { from { translate: 0 var(--m-list-offset); } }
+@keyframes shelf-in-mac { from { opacity: 0; } }
+@keyframes shelf-up-mac { from { translate: 0 var(--m-list-offset); } }
+@media (prefers-reduced-motion: no-preference) {
+  #f-all:checked ~ .shelf .card { animation: shelf-up-all var(--m-list-dur) var(--m-ease) var(--k, 0ms) backwards, shelf-in-all var(--m-list-fade) ease var(--k, 0ms) backwards; }
+  #f-iphone:checked ~ .shelf .card { animation: shelf-up-iphone var(--m-list-dur) var(--m-ease) var(--k, 0ms) backwards, shelf-in-iphone var(--m-list-fade) ease var(--k, 0ms) backwards; }
+  #f-watch:checked ~ .shelf .card { animation: shelf-up-watch var(--m-list-dur) var(--m-ease) var(--k, 0ms) backwards, shelf-in-watch var(--m-list-fade) ease var(--k, 0ms) backwards; }
+  #f-tv:checked ~ .shelf .card { animation: shelf-up-tv var(--m-list-dur) var(--m-ease) var(--k, 0ms) backwards, shelf-in-tv var(--m-list-fade) ease var(--k, 0ms) backwards; }
+  #f-mac:checked ~ .shelf .card { animation: shelf-up-mac var(--m-list-dur) var(--m-ease) var(--k, 0ms) backwards, shelf-in-mac var(--m-list-fade) ease var(--k, 0ms) backwards; }
+}
+#f-all:checked ~ .shelf .card:nth-child(2) { --k: calc(1 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(3) { --k: calc(2 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(4) { --k: calc(3 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(5) { --k: calc(4 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(6) { --k: calc(5 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(7) { --k: calc(6 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(8) { --k: calc(7 * var(--m-list-stagger)); }
+#f-all:checked ~ .shelf .card:nth-child(n + 9) { --k: calc(8 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(2 of [data-plat~="iphone"]) { --k: calc(1 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(3 of [data-plat~="iphone"]) { --k: calc(2 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(4 of [data-plat~="iphone"]) { --k: calc(3 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(5 of [data-plat~="iphone"]) { --k: calc(4 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(6 of [data-plat~="iphone"]) { --k: calc(5 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(7 of [data-plat~="iphone"]) { --k: calc(6 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(8 of [data-plat~="iphone"]) { --k: calc(7 * var(--m-list-stagger)); }
+#f-iphone:checked ~ .shelf .card:nth-child(n + 9 of [data-plat~="iphone"]) { --k: calc(8 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(2 of [data-plat~="watch"]) { --k: calc(1 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(3 of [data-plat~="watch"]) { --k: calc(2 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(4 of [data-plat~="watch"]) { --k: calc(3 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(5 of [data-plat~="watch"]) { --k: calc(4 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(6 of [data-plat~="watch"]) { --k: calc(5 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(7 of [data-plat~="watch"]) { --k: calc(6 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(8 of [data-plat~="watch"]) { --k: calc(7 * var(--m-list-stagger)); }
+#f-watch:checked ~ .shelf .card:nth-child(n + 9 of [data-plat~="watch"]) { --k: calc(8 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(2 of [data-plat~="tv"]) { --k: calc(1 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(3 of [data-plat~="tv"]) { --k: calc(2 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(4 of [data-plat~="tv"]) { --k: calc(3 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(5 of [data-plat~="tv"]) { --k: calc(4 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(6 of [data-plat~="tv"]) { --k: calc(5 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(7 of [data-plat~="tv"]) { --k: calc(6 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(8 of [data-plat~="tv"]) { --k: calc(7 * var(--m-list-stagger)); }
+#f-tv:checked ~ .shelf .card:nth-child(n + 9 of [data-plat~="tv"]) { --k: calc(8 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(2 of [data-plat~="mac"]) { --k: calc(1 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(3 of [data-plat~="mac"]) { --k: calc(2 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(4 of [data-plat~="mac"]) { --k: calc(3 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(5 of [data-plat~="mac"]) { --k: calc(4 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(6 of [data-plat~="mac"]) { --k: calc(5 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(7 of [data-plat~="mac"]) { --k: calc(6 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(8 of [data-plat~="mac"]) { --k: calc(7 * var(--m-list-stagger)); }
+#f-mac:checked ~ .shelf .card:nth-child(n + 9 of [data-plat~="mac"]) { --k: calc(8 * var(--m-list-stagger)); }
 
 /* CSS-only filtering; browsers without :has() simply show every card. */
 @supports selector(:has(*)) {
@@ -1618,14 +1698,15 @@ p { margin: 0 0 14px; }
   :root { --ord-ease: cubic-bezier(0.2, 0.8, 0.2, 1); --ord-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
 
   /* Hero: the Danish line arrives, a sheen passes over it, then the translation lands above it. */
-  .detail-hero .tagline.dual .src { justify-self: start; position: relative; overflow: hidden; animation: ord-fade 0.4s ease-out 0.15s both; }
+  .detail-hero .tagline.dual .src { justify-self: start; position: relative; overflow: hidden; animation: ord-fade var(--m-page-fade) ease calc(0.1s + var(--m-page-lead)) both; }
   .detail-hero .tagline.dual .src::after {
     content: ""; position: absolute; inset: 0; width: 55%;
     background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--app-accent) 34%, transparent), transparent);
     animation: ord-sheen 1.1s linear 0.3s both;
   }
-  .detail-hero .tagline.dual > span:first-child { border-radius: 8px; animation: ord-cue-in 0.5s var(--ord-spring) 1.15s both; }
-  .detail-hero .cinema { animation: ord-rise 0.7s var(--ord-ease) 0.1s both; }
+  .detail-hero .tagline.dual > span:first-child { border-radius: 8px; animation: ord-cue-in var(--m-page-big) var(--m-ease) 1.15s both; } /* text never bounces */
+  /* Container first (360ms, 8px), the line inside 25ms behind it. */
+  .detail-hero .cinema { animation: ord-rise var(--m-page-big) var(--m-ease) 0.1s both, ord-fade calc(var(--m-page-big) / 2) ease 0.1s both; }
   .cinema::before { animation: ord-breathe 2s cubic-bezier(0.37, 0, 0.63, 1) 0.25s infinite alternate; }
 
   /* Hero caption: ten dots fill, the arc draws, the target dot lands. Loops every 4 s. */
@@ -1642,7 +1723,11 @@ p { margin: 0 0 14px; }
      loading sheen, then revealed in turn. Distinct animation names per mode restart them on every switch. */
   .mode-sheet .d0 { --d: 0.3s; } .mode-sheet .d1 { --d: 0.5s; }
   .mode-sheet .d2 { --d: 0.75s; } .mode-sheet .d3 { --d: 1s; }
-  #m-bi:checked ~ .mode-sheet .tr { border-radius: 6px; animation: ord-reveal-bi 0.26s var(--ord-ease) var(--d, 0s) both; }
+  /* 2j: the sheet itself comes 8px up (240ms, opacity 160ms) on every switch; its lines follow. */
+  #m-or:checked ~ .mode-sheet { animation: m-swap-or var(--m-page-dur) var(--m-ease) backwards, ord-fade-or var(--m-page-fade) ease backwards; }
+  #m-bi:checked ~ .mode-sheet { animation: m-swap-bi var(--m-page-dur) var(--m-ease) backwards, ord-fade-bi var(--m-page-fade) ease backwards; }
+  #m-tr:checked ~ .mode-sheet { animation: m-swap-tr var(--m-page-dur) var(--m-ease) backwards, ord-fade-tr2 var(--m-page-fade) ease backwards; }
+  #m-bi:checked ~ .mode-sheet .tr { border-radius: 6px; animation: ord-reveal-bi 0.26s var(--m-ease) var(--d, 0s) both; }
   #m-bi:checked ~ .mode-sheet .tr::after {
     content: ""; position: absolute; inset: 0; border-radius: 6px; pointer-events: none;
     background: linear-gradient(100deg, transparent 30%, rgba(51, 70, 224, 0.22) 45%, transparent 60%) 0 0 / 250% 100% no-repeat;
@@ -1651,9 +1736,11 @@ p { margin: 0 0 14px; }
   #m-tr:checked ~ .mode-sheet .tr { animation: ord-fade-tr 0.3s ease-out both; }
   .mode-sheet .orig { animation: ord-fade 0.25s ease-out both; }
   .mode-note span { animation: ord-note 0.3s var(--ord-ease) both; }
-  #m-bi:checked ~ .mode-sheet .sheet-status { animation: ord-pop-bi 0.32s var(--ord-spring) 1.3s both; }
+  /* The status chip is small: it may bounce a little (2a curve); opacity is done in half the time. */
+  .mode-sheet .sheet-status { transform-origin: 0 100%; }
+  #m-bi:checked ~ .mode-sheet .sheet-status { animation: ord-pop-bi var(--m-pop-dur) var(--m-pop-ease) 1.3s both, ord-pop-fade-bi var(--m-pop-fade) ease 1.3s both; }
   #m-bi:checked ~ .mode-sheet .sheet-status .to { animation: ord-hop-bi 0.5s ease-out 1.55s both; }
-  #m-tr:checked ~ .mode-sheet .sheet-status { animation: ord-pop-tr 0.32s var(--ord-spring) 0.1s both; }
+  #m-tr:checked ~ .mode-sheet .sheet-status { animation: ord-pop-tr var(--m-pop-dur) var(--m-pop-ease) 0.1s both, ord-pop-fade-tr var(--m-pop-fade) ease 0.1s both; }
   #m-tr:checked ~ .mode-sheet .sheet-status .to { animation: ord-hop-tr 0.5s ease-out 0.35s both; }
 
   /* Read-ahead track: cues roll left under a fixed playhead, the active batch shimmers,
@@ -1685,7 +1772,15 @@ p { margin: 0 0 14px; }
   from { opacity: 0; transform: translateY(0.3em) scale(0.985); background-color: color-mix(in srgb, var(--app-accent) 16%, transparent); }
   to { opacity: 1; transform: none; background-color: transparent; }
 }
-@keyframes ord-rise { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes ord-rise { from { transform: translateY(var(--m-page-offset)) scale(0.985); } to { transform: none; } }
+@keyframes m-swap-or { from { translate: 0 var(--m-page-offset); } }
+@keyframes m-swap-bi { from { translate: 0 var(--m-page-offset); } }
+@keyframes m-swap-tr { from { translate: 0 var(--m-page-offset); } }
+@keyframes ord-fade-or { from { opacity: 0; } }
+@keyframes ord-fade-bi { from { opacity: 0; } }
+@keyframes ord-fade-tr2 { from { opacity: 0; } }
+@keyframes ord-pop-fade-bi { from { opacity: 0; } }
+@keyframes ord-pop-fade-tr { from { opacity: 0; } }
 @keyframes ord-breathe { from { opacity: 0.62; } to { opacity: 0.92; } }
 @keyframes ord-dot { 0% { opacity: 0.25; } 4%, 62% { opacity: 1; } 72%, 100% { opacity: 0.25; } }
 @keyframes ord-draw { 0%, 22% { stroke-dashoffset: 1; } 38%, 70% { stroke-dashoffset: 0; } 80%, 100% { stroke-dashoffset: 1; } }
@@ -1698,8 +1793,8 @@ p { margin: 0 0 14px; }
 @keyframes ord-veil-sheen { from { background-position: 150% 0, 0 0; } to { background-position: -150% 0, 0 0; } }
 @keyframes ord-veil-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ord-note { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@keyframes ord-pop-bi { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
-@keyframes ord-pop-tr { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes ord-pop-bi { from { transform: translateY(4px) scale(0.96, var(--m-pop-squash)); } to { transform: none; } }
+@keyframes ord-pop-tr { from { transform: translateY(4px) scale(0.96, var(--m-pop-squash)); } to { transform: none; } }
 @keyframes ord-hop-bi { 0%, 100% { transform: none; } 40% { transform: translateY(-3px) scale(1.5); } }
 @keyframes ord-hop-tr { 0%, 100% { transform: none; } 40% { transform: translateY(-3px) scale(1.5); } }
 @keyframes ord-roll { from { background-position: 0 0; } to { background-position: -8px 0; } }
@@ -1725,22 +1820,36 @@ p { margin: 0 0 14px; }
       animation-timeline: view();
       animation-range: entry 0% entry 32vh;
     }
+    /* Cards beside each other start a little apart, so a row arrives left to right. */
+    .values .value:nth-child(2), .feature:nth-child(3n + 2) { animation-range: entry 3vh entry 35vh; }
+    .values .value:nth-child(3), .feature:nth-child(3n + 3) { animation-range: entry 6vh entry 38vh; }
     @keyframes reveal {
-      from { opacity: 0; translate: 0 24px; scale: 0.97; }
+      from { opacity: 0; translate: 0 var(--m-reveal-offset); scale: var(--m-reveal-scale); }
+      60% { opacity: 1; }
       to { opacity: 1; translate: 0 0; scale: 1; }
     }
   }
 }
 
+/* Reduced motion: nothing moves, squashes, staggers or bounces; things only fade. Transitions keep
+   opacity only; the entrances that follow a choice (platform filter, Ordbro reading mode) keep a fade. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation: none !important;
     animation-delay: 0s !important;
-    transition: none !important;
+    transition-property: opacity !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+  #f-all:checked ~ .shelf .card { animation: shelf-in-all var(--m-list-fade) ease backwards !important; }
+  #f-iphone:checked ~ .shelf .card { animation: shelf-in-iphone var(--m-list-fade) ease backwards !important; }
+  #f-watch:checked ~ .shelf .card { animation: shelf-in-watch var(--m-list-fade) ease backwards !important; }
+  #f-tv:checked ~ .shelf .card { animation: shelf-in-tv var(--m-list-fade) ease backwards !important; }
+  #f-mac:checked ~ .shelf .card { animation: shelf-in-mac var(--m-list-fade) ease backwards !important; }
+  #m-or:checked ~ .mode-sheet { animation: ord-fade-or var(--m-page-fade) ease backwards !important; }
+  #m-bi:checked ~ .mode-sheet { animation: ord-fade-bi var(--m-page-fade) ease backwards !important; }
+  #m-tr:checked ~ .mode-sheet { animation: ord-fade-tr2 var(--m-page-fade) ease backwards !important; }
   .btn:hover, .card:hover, .feature:hover { transform: none; }
 }
 
@@ -1937,14 +2046,15 @@ p { margin: 0 0 14px; }
   .wf-typed { animation: wf-type 0.9s steps(5) 0.4s both; }
   .wf-row { transition: background-color 0.16s, border-color 0.16s; }
   .wf-ico, .wf-src { transition: background-color 0.16s, color 0.16s, border-color 0.16s; }
-  .wf-results .wf-row { animation: wf-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .wf-results .wf-row:nth-child(2) { animation-delay: 0.04s; }
-  .wf-results .wf-row:nth-child(3) { animation-delay: 0.08s; }
-  .wf-results .wf-row:nth-child(4) { animation-delay: 0.12s; }
-  .wf-results .wf-row:nth-child(5) { animation-delay: 0.16s; }
-  .wf-setup ol { animation: wf-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  /* 2h: result rows rise 8px, 30ms apart; 2j: the setup steps come in when a browser tab is picked. */
+  .wf-results .wf-row { animation: wf-in var(--m-list-dur) var(--m-ease) var(--k, 0ms) both, ord-fade var(--m-list-fade) ease var(--k, 0ms) both; }
+  .wf-results .wf-row:nth-child(2) { --k: calc(1 * var(--m-list-stagger)); }
+  .wf-results .wf-row:nth-child(3) { --k: calc(2 * var(--m-list-stagger)); }
+  .wf-results .wf-row:nth-child(4) { --k: calc(3 * var(--m-list-stagger)); }
+  .wf-results .wf-row:nth-child(5) { --k: calc(4 * var(--m-list-stagger)); }
+  .wf-setup ol { animation: wf-in var(--m-page-dur) var(--m-ease) both, ord-fade var(--m-page-fade) ease both; }
   .wf-toggle::after { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .wf-hero .figure { animation: ord-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+  .wf-hero .figure { animation: ord-rise var(--m-page-big) var(--m-ease) 0.1s both, ord-fade calc(var(--m-page-big) / 2) ease 0.1s both; }
   @supports (animation-timeline: view()) {
     .wf-ver, .wf-palette { animation: wf-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
     .wf-ver.v2 { animation-range: entry 10% cover 34%; }
@@ -1953,8 +2063,8 @@ p { margin: 0 0 14px; }
 }
 @keyframes wf-blink { 50% { opacity: 0; } }
 @keyframes wf-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes wf-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes wf-rise { from { opacity: 0; transform: translateY(28px) scale(0.98); } to { transform: none; } }
+@keyframes wf-in { from { transform: translateY(var(--m-list-offset)); } to { transform: none; } }
+@keyframes wf-rise { from { opacity: 0; transform: translateY(var(--m-reveal-offset)) scale(var(--m-reveal-scale)); } 60% { opacity: 1; } to { transform: none; } }
 
 /* Wayfinder new-tab screenshot: full-width, framed like a display, credit line under it */
 .wf-shot { margin: 40px 0 0; }
